@@ -36,6 +36,8 @@ code{display:block;font-size:.72rem;color:var(--mut);direction:ltr;text-align:le
 footer{position:fixed;inset-inline:0;bottom:0;background:var(--card);border-top:1px solid var(--line);
  padding:10px 14px;font-size:.8rem;color:var(--mut);display:flex;gap:10px;align-items:center}
 footer .np{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:left}
+#bar{position:fixed;inset-inline:0;bottom:0;height:3px;background:transparent}
+#bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s linear}
 .hide{display:none}
 </style>
 </head>
@@ -67,6 +69,7 @@ footer .np{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;dire
  <span class="np" id="now"></span>
  <audio id="au" preload="none"></audio>
 </footer>
+<div id="bar"><i></i></div>
 <script>
 (function(){
   var au=document.getElementById('au'), now=document.getElementById('now'), state=document.getElementById('state');
@@ -77,6 +80,8 @@ footer .np{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;dire
     if(cur===row && !au.paused){ au.pause(); return; }
     document.querySelectorAll('.row.playing').forEach(function(r){r.classList.remove('playing');});
     row.classList.add('playing'); cur=row;
+    document.querySelectorAll('.play').forEach(function(x){x.textContent='▶';});
+    b.textContent='⏸';
     au.src=b.getAttribute('data-src');
     now.textContent=b.getAttribute('data-src');
     var p=au.play();
@@ -84,7 +89,11 @@ footer .np{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;dire
   });
   au.addEventListener('play',function(){state.textContent='بيشتغل';});
   au.addEventListener('pause',function(){state.textContent='متوقف';});
-  au.addEventListener('ended',function(){state.textContent='خلص';});
+  au.addEventListener('ended',function(){state.textContent='خلص';
+    document.querySelectorAll('.play').forEach(function(x){x.textContent='▶';});
+    document.getElementById('bar').firstChild.style.width='0';});
+  au.addEventListener('timeupdate',function(){
+    if(au.duration) document.getElementById('bar').firstChild.style.width=(au.currentTime/au.duration*100)+'%';});
   au.addEventListener('error',function(){state.textContent='الملف مش بيتحمّل';});
   var q=document.getElementById('q');
   q.addEventListener('input',function(){
